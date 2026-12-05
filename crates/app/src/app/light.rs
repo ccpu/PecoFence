@@ -237,6 +237,9 @@ impl App {
 
     /// Starts plugin `id`'s `main` for fence `fence` (again, when it ran).
     pub(super) fn start_light(&mut self, fence: FenceId, id: &str, main: &std::path::Path) {
+        if !pecofence_core::privacy::background_code_allowed() {
+            return;
+        }
         if self.hold_light(fence, Some((id, main))) {
             return;
         }

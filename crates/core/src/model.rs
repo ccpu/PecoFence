@@ -288,7 +288,7 @@ pub struct Settings {
     pub undo_notices: bool,
     /// 自动检查更新 (installer and ZIP editions): about a minute after start and then once a day,
     /// one request to GitHub's latest release; a new version is announced once.
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub auto_check_updates: bool,
     /// 显示托盘图标: PecoFence's icon in the taskbar's notification area. Off keeps it out,
     /// except for the seconds a notification of PecoFence shows, while the item menus wait
@@ -298,7 +298,7 @@ pub struct Settings {
     pub show_tray_icon: bool,
     /// 发送使用统计: which features are used and in which order, with the version, the Windows
     /// version and a random install number (`usage.rs`). No names, paths or typed text.
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub usage_stats: bool,
     /// Unused (see [`UNUSED_SETTINGS`]).
     #[serde(default)]
@@ -600,9 +600,9 @@ impl Default for Settings {
             per_desktop_fences: false,
             feature_tips: true,
             undo_notices: true,
-            auto_check_updates: true,
+            auto_check_updates: false,
             show_tray_icon: true,
-            usage_stats: true,
+            usage_stats: false,
             show_real_icons_when_fences_hidden: false,
             snapping: SnappingSettings::default(),
             zorder: ZOrderSetting::InsertAboveHost,

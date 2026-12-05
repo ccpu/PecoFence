@@ -1,5 +1,10 @@
 # PecoFence Windows installer
 
+> This fork's CI distributes a portable ZIP. Its graphical Settings, WebView2,
+> online services, plugins and background scripts are disabled; see
+> [the fork policy](PRIVACY_FORK.md). The installer instructions below describe
+> the upstream edition.
+
 Run `pecofence-v<version>-x64-setup.exe` on Windows 10 1809 or later, or Windows 11.
 The installer is unsigned. Microsoft Edge WebView2 Runtime is required for Settings;
 the installer includes the loader DLL, but does not download the runtime.

@@ -153,7 +153,9 @@ impl App {
         let run = self.usage.as_mut()?;
         // Defaults standing in for a configuration another program holds open do not say
         // what the user chose.
-        let on = self.state.config.settings.usage_stats && self.state.locked_config.is_none();
+        let on = pecofence_core::privacy::usage_allowed()
+            && self.state.config.settings.usage_stats
+            && self.state.locked_config.is_none();
         if on == recorder::today().is_some() {
             return None;
         }

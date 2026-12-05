@@ -1,5 +1,6 @@
 # Documentation
 
+- [Offline privacy fork: restrictions, builds and upstream merge protections](PRIVACY_FORK.md)
 - [Let your AI agent configure PecoFence: quick start and examples](CLI.md#start-with-your-ai-agent)
 - [Upgrading to PecoFence](UPGRADING.md)
 - [Development and verification](DEVELOPMENT.md)

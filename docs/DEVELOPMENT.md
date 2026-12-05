@@ -1,5 +1,9 @@
 # Development
 
+For this fork, start with [the offline policy and upstream merge procedure](PRIVACY_FORK.md).
+The graphical Settings window and browser smoke tests below apply to the upstream
+edition; the fork uses the bundled CLI/config file instead.
+
 ## Prerequisites
 
 - Windows 11 x64.
@@ -26,6 +30,12 @@ configuration. Portable startup leaves the Windows autostart entry alone.
 `--exit-after <milliseconds>` closes a smoke-test instance automatically.
 
 ## Verification
+
+Run `python scripts/privacy/check.py` and
+`python -m unittest discover -s scripts/privacy -p 'test_*.py'` before the checks below.
+Windows test executables also need the loader: create `target/debug/deps` and copy
+`third_party/webview2/WebView2Loader.x64.dll` there as `WebView2Loader.dll` before
+`cargo test`. The offline policy prevents its browser environment from starting.
 
 ```powershell
 cargo fmt --all --check

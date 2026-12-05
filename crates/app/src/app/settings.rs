@@ -530,6 +530,12 @@ impl App {
     /// Opens the settings window, or brings the open one to the front. `beside`: a fence
     /// (screen px) a new window opens next to (栅栏选项…).
     pub(super) fn open_settings_beside(&mut self, beside: Option<RECT>) {
+        if !pecofence_core::privacy::webview_allowed() {
+            if let Some(tray) = &self.tray {
+                tray.show_info("PecoFence offline", pecofence_core::privacy::MESSAGE, true);
+            }
+            return;
+        }
         self.query_store_startup();
         if let Some(h) = &self.settings {
             window::show_normal(h.hwnd());
@@ -591,6 +597,9 @@ impl App {
     /// The WebView2 environment the settings and the smart fence editor share, made on first
     /// use. False when it cannot be made (the tray says why).
     pub(super) fn ensure_web_env(&mut self) -> bool {
+        if !pecofence_core::privacy::webview_allowed() {
+            return false;
+        }
         if self.web_env.is_some() {
             return true;
         }
@@ -1463,6 +1472,7 @@ impl App {
     /// Applies a full settings object from the page, reacting to what changed.
     /// `by`: where the change came from (`settings`, `cli`, `import`), for the log.
     pub(super) fn apply_settings(&mut self, mut new: pecofence_core::Settings, by: &'static str) {
+        pecofence_core::privacy::constrain_settings(&mut new);
         let old = self.state.config.settings.clone();
         if new == old {
             return;

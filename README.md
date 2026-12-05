@@ -1,3 +1,5 @@
+> **Offline privacy fork:** networking, usage collection, WebView2, plugins and background scripts are disabled. Use the bundled CLI/config file for settings. CI builds a portable ZIP. Read [fork restrictions and safe upstream updates](docs/PRIVACY_FORK.md); the upstream feature descriptions below include features disabled in this fork.
+
 https://github.com/user-attachments/assets/c827f059-cfd7-4f6a-bed3-8b00411a7220
 
 <p align="center">
@@ -195,7 +197,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 Only the files that GitHub Actions builds from a version tag of this repository are signed, and every signing request is approved by hand.
 
-**Privacy:** PecoFence checks GitHub for updates and sends [usage statistics](docs/USAGE_STATS.md) to the PecoFence service. Both can be switched off in **Settings › About**. The update check contacts the GitHub API and, only when GitHub does not answer, the PecoFence website (pecofence.jiang.jp). It sends nothing but the request itself, which names the PecoFence version. A message you send from **Feedback** goes to the PecoFence feedback service. The Settings window runs on Microsoft Edge WebView2, which follows the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
+**Privacy in this fork:** app networking and usage collection are blocked independently of saved preferences. WebView2, feedback uploads, plugins and background scripts are disabled. See [the fork policy and its limits](docs/PRIVACY_FORK.md). The translated READMEs and other upstream documents describe the upstream edition unless stated otherwise.
 
 ---
 

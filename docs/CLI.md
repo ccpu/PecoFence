@@ -1,5 +1,10 @@
 # pecofence-cli
 
+> This is the offline fork: networking, usage collection, WebView2, plugins and
+> background scripts are disabled by policy. CLI/configuration remain available;
+> commands for disabled features below describe the upstream edition. See
+> [the fork policy](PRIVACY_FORK.md).
+
 `pecofence-cli.exe` is a small console program shipped next to `pecofence.exe`. It drives the
 PecoFence instance that is already running on your desktop and prints JSON, so it works equally
 well for people in a terminal and for coding agents (Claude Code, Codex, ...). It never edits

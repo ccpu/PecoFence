@@ -329,6 +329,7 @@ fn request(
     reach: Reach,
 ) -> Result<(u32, String, Vec<u8>), String> {
     let started = Instant::now();
+    pecofence_core::privacy::require_network()?;
     let plugin = reach != Reach::App;
     let (secure, name, port, path) = split_url(url, reach)?;
     let (mut server, mut headers) = (name.clone(), headers.to_string());
@@ -536,6 +537,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Upstream transport test: networking is disabled in this fork"]
     fn gets_a_body_and_rejects_errors_and_oversized_bodies() {
         let port = serve(vec![
             response("200 OK", "hello"),
@@ -557,6 +559,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Upstream transport test: networking is disabled in this fork"]
     fn a_plugin_request_never_connects_to_this_computer() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
@@ -576,6 +579,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Upstream transport test: networking is disabled in this fork"]
     fn a_local_request_reaches_only_its_kind_of_address_and_names_the_host_asked_for() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -618,6 +622,44 @@ mod tests {
         let error =
             fetch_local("GET", "http://10.255.255.1:9/", "t", "", &[], 100, false).unwrap_err();
         assert!(error.contains("not an address of this computer"), "{error}");
+    }
+
+    #[test]
+    fn offline_policy_refuses_every_http_entry_point_without_connecting() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let local = format!(
+            "http://127.0.0.1:{}/",
+            listener.local_addr().unwrap().port()
+        );
+        for url in [
+            local.as_str(),
+            "https://usage.pecofence.jiang.jp/usage",
+            "https://does-not-exist.invalid/",
+        ] {
+            assert_eq!(
+                get(url, "test", "", 100).unwrap_err(),
+                pecofence_core::privacy::MESSAGE
+            );
+            assert_eq!(
+                post(url, "test", "", b"private").unwrap_err(),
+                pecofence_core::privacy::MESSAGE
+            );
+            assert_eq!(
+                fetch("POST", url, "test", "", b"private", 100).unwrap_err(),
+                pecofence_core::privacy::MESSAGE
+            );
+            for lan in [false, true] {
+                assert_eq!(
+                    fetch_local("POST", url, "test", "", b"private", 100, lan).unwrap_err(),
+                    pecofence_core::privacy::MESSAGE
+                );
+            }
+        }
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
     }
 
     #[test]

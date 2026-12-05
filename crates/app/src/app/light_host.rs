@@ -988,10 +988,14 @@ pub(super) fn forbidden_places(data: &Path) -> folder_write::Forbidden {
 fn own_names() -> Vec<String> {
     use std::net::ToSocketAddrs;
     let mut names = vec!["localhost".to_string()];
-    if let Ok(name) = std::env::var("COMPUTERNAME") {
+    let own_name = std::env::var("COMPUTERNAME").ok();
+    names.extend(own_name.as_ref().map(|name| name.to_lowercase()));
+    if !pecofence_core::privacy::network_allowed() {
+        return names;
+    }
+    if let Some(name) = own_name {
         let found = (name.as_str(), 0).to_socket_addrs().into_iter().flatten();
         names.extend(found.map(|a| a.ip().to_string()));
-        names.push(name.to_lowercase());
     }
     names
 }
@@ -1001,6 +1005,10 @@ fn own_names() -> Vec<String> {
 /// network, which the folder dialog just reached.
 pub(super) fn share_of_this_computer(path: &str) -> bool {
     use std::net::ToSocketAddrs;
+    if !pecofence_core::privacy::network_allowed() {
+        // Treat every share as forbidden without resolving its server.
+        return true;
+    }
     let Some((root, _)) = folder_write::split(path) else {
         return false;
     };

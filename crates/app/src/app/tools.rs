@@ -539,6 +539,9 @@ impl App {
     /// Runs fence `id`'s script, telling it `action` (a clicked row's `action=`). A run still
     /// going keeps the click for when it ends; a streaming script gets the action on its input.
     pub(super) fn start_script_with(&mut self, id: FenceId, action: Option<String>) {
+        if !pecofence_core::privacy::background_code_allowed() {
+            return;
+        }
         let Some(spec) = self.state.config.scripts.get(&id).cloned() else {
             return;
         };

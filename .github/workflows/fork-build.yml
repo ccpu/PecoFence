@@ -1,0 +1,86 @@
+name: Offline fork build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-fork-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  privacy:
+    name: Fork privacy policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check fork policy and permitted workflows
+        run: python scripts/privacy/check.py
+      - name: Test the policy checker against unsafe merges
+        run: python -m unittest discover -s scripts/privacy -p 'test_*.py'
+
+  build:
+    name: Windows portable build
+    needs: privacy
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - name: Test repository protections without contacting GitHub
+        run: ./scripts/privacy/test-protect-github.ps1
+      - name: Fetch locked dependencies for builds and license notices
+        run: cargo fetch --locked
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Stage the loader for Windows test executables
+        run: |
+          New-Item -ItemType Directory -Force target/debug/deps | Out-Null
+          Copy-Item third_party/webview2/WebView2Loader.x64.dll target/debug/deps/WebView2Loader.dll
+      - name: Workspace tests
+        run: cargo test --locked --workspace
+      - name: Translation coverage
+        run: python scripts/check-locales.py
+      - name: README translations
+        run: python scripts/check-readme-translations.py
+      - name: Build app and watchdog
+        run: cargo build --locked --release -p pecofence -p pecofence-watchdog
+      # Keep the CLI's schema feature out of the GUI binary.
+      - name: Build CLI
+        run: cargo build --locked --release -p pecofence-cli
+      - name: Package portable offline build
+        env:
+          PACKAGE_REPOSITORY: ${{ github.repository }}
+          CARGO_NET_OFFLINE: 'true'
+        run: ./scripts/make-windows.ps1 -Format Portable -SkipBuild -TargetDir target -Repository $env:PACKAGE_REPOSITORY
+      - name: Upload portable ZIP and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pecofence-offline-windows-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            dist/pecofence-v*-x64-portable.zip
+            dist/pecofence-v*-x64-portable.zip.sha256

@@ -66,6 +66,11 @@ pub fn user_data_folder() -> PathBuf {
 
 impl WebEnvironment {
     pub fn create() -> Result<Self> {
+        if !pecofence_core::privacy::webview_allowed() {
+            return Err(windows_core::Error::from_hresult(windows_core::HRESULT(
+                0x80070005u32 as i32,
+            )));
+        }
         let user_data = user_data_folder();
         let _ = std::fs::create_dir_all(&user_data);
         crate::web_plugin::delete_left_profiles(&user_data);
@@ -1097,6 +1102,11 @@ fn beside(fence: RECT, work: RECT, size: (i32, i32), min_w: i32, gap: i32) -> RE
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn offline_policy_prevents_webview_startup() {
+        assert!(WebEnvironment::create().is_err());
+    }
 
     fn rect(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
         RECT {

@@ -894,7 +894,8 @@ impl App {
     /// Whether plugin `id` may start programs: it declares them in `system`, and
     /// 允许插件使用 Windows 底层功能 is on.
     pub(super) fn plugin_may_run(&self, id: &str) -> bool {
-        self.state.config.settings.tools.allow_system
+        pecofence_core::privacy::background_code_allowed()
+            && self.state.config.settings.tools.allow_system
             && self
                 .plugin(id)
                 .is_some_and(|p| !p.manifest.permissions.system.is_empty())
@@ -944,6 +945,9 @@ impl App {
 
     /// Asks for the plugin index (also each time 设置 › 小工具 is shown).
     pub(super) fn fetch_plugins(&mut self) {
+        if !pecofence_core::privacy::network_allowed() {
+            return;
+        }
         self.plugins.asked_open |= self.settings.is_some();
         if self.plugins.status == Status::Loading {
             return;

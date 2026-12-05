@@ -60,9 +60,11 @@ pub enum LoadOutcome {
 
 impl LoadOutcome {
     pub fn into_config(self) -> Config {
-        match self {
+        let mut config = match self {
             LoadOutcome::Primary(c) | LoadOutcome::Recovered(c, _) | LoadOutcome::Fresh(c) => c,
-        }
+        };
+        crate::privacy::constrain_settings(&mut config.settings);
+        config
     }
 }
 

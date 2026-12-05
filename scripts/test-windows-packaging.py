@@ -27,7 +27,7 @@ PAYLOAD = {
     "pecofence.exe", "pecofence-cli.exe", "pecofence-watchdog.exe",
     "WebView2Loader.dll", "LICENSE",
     "LICENSE-WebView2Loader.txt", "THIRD-PARTY-LICENSES.txt", "README.md",
-    "UPGRADING.md", "SKILL.md",
+    "UPGRADING.md", "SKILL.md", "PRIVACY_FORK.md",
 }
 HIDDEN = subprocess.STARTUPINFO()
 HIDDEN.dwFlags |= subprocess.STARTF_USESHOWWINDOW

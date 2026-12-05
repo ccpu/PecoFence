@@ -1,5 +1,9 @@
 # Usage statistics
 
+> Usage recording and uploads are disabled by policy in this fork, independently
+> of saved preferences. The reference below describes the upstream edition.
+> See [the offline fork policy](PRIVACY_FORK.md).
+
 PecoFence sends usage statistics to the PecoFence service. They show which features people use
 and in which order, and whether the program starts and runs well, so that the work on PecoFence
 goes where the use is.

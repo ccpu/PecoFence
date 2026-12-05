@@ -1,5 +1,10 @@
 # PecoFence portable edition
 
+> **Offline fork:** graphical Settings, WebView2, online services, plugins and
+> background scripts are disabled. Configure it with `pecofence-cli` or
+> `config.json`. Read [the fork policy](PRIVACY_FORK.md), included with the ZIP;
+> references to disabled features below describe the upstream edition.
+
 Upgrading from the previous name? Exit the old application first and keep your
 existing `config` directory. See the included [upgrade guide](UPGRADING.md).
 

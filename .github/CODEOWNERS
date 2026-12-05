@@ -1,0 +1,19 @@
+# Enforced only when the GitHub branch rules require code-owner review.
+/.github/ @ccpu
+/scripts/privacy/ @ccpu
+/crates/core/src/privacy.rs @ccpu
+/crates/core/src/model.rs @ccpu
+/crates/core/src/config_store.rs @ccpu
+/crates/core/src/lib.rs @ccpu
+/crates/platform/src/http.rs @ccpu
+/crates/app/src/settings_host.rs @ccpu
+/crates/app/src/scripts.rs @ccpu
+/crates/app/src/app/settings.rs @ccpu
+/crates/app/src/app/usage.rs @ccpu
+/crates/app/src/app/plugins.rs @ccpu
+/crates/app/src/app/updates.rs @ccpu
+/crates/app/src/app/migrate.rs @ccpu
+/crates/app/src/app/tools.rs @ccpu
+/crates/app/src/app/light.rs @ccpu
+/crates/app/src/app/light_host.rs @ccpu
+/docs/PRIVACY_FORK.md @ccpu

@@ -32,6 +32,8 @@ function Write-Checksum([string]$Path) {
 
 Push-Location -LiteralPath $root
 try {
+  & $Python scripts/privacy/check.py
+  if ($LASTEXITCODE -ne 0) { throw "Offline fork privacy policy check failed" }
   $workspaceVersion = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
   if (-not $Version) { $Version = $workspaceVersion }
   if ($Version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$' -or $Version -cne $workspaceVersion) {
@@ -79,6 +81,7 @@ try {
   Copy-Item -LiteralPath "third_party/webview2/WebView2Loader.x64.dll" -Destination (Join-Path $common "WebView2Loader.dll")
   Copy-Item -LiteralPath "third_party/webview2/LICENSE.txt" -Destination (Join-Path $common "LICENSE-WebView2Loader.txt")
   Copy-Item -LiteralPath "LICENSE" -Destination $common
+  Copy-Item -LiteralPath "docs/PRIVACY_FORK.md" -Destination $common
   Copy-Item -LiteralPath "docs/UPGRADING.md" -Destination (Join-Path $common "UPGRADING.md")
   Copy-Item -LiteralPath "skills/pecofence-cli/SKILL.md" -Destination (Join-Path $common "SKILL.md")
   & $Python scripts/write-license-notices.py (Join-Path $common "THIRD-PARTY-LICENSES.txt")

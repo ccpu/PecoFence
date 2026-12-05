@@ -526,6 +526,9 @@ pub(crate) fn confirm_zip_update() {
 impl App {
     /// `None` for the Store edition, which shows no update controls.
     fn update_edition(&self) -> Option<&'static str> {
+        if !pecofence_core::privacy::network_allowed() {
+            return None;
+        }
         if pecofence_platform::process::is_packaged() {
             return None;
         }

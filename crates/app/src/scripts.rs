@@ -131,6 +131,9 @@ pub struct RunEnv {
 /// `stdin` is set: a streaming script reads its actions there).
 fn spawn(path: &Path, env: &RunEnv, stdin: bool) -> Result<std::process::Child, Outcome> {
     use std::os::windows::process::CommandExt;
+    if !pecofence_core::privacy::background_code_allowed() {
+        return Err(Outcome::NotStarted(pecofence_core::privacy::MESSAGE.into()));
+    }
     if !path.is_file() {
         return Err(Outcome::Missing);
     }
@@ -633,6 +636,12 @@ pub fn run_program(
     dir: Option<&Path>,
 ) -> std::io::Result<std::process::Child> {
     use std::os::windows::process::CommandExt;
+    if !pecofence_core::privacy::background_code_allowed() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            pecofence_core::privacy::MESSAGE,
+        ));
+    }
     let mut path = std::path::PathBuf::from(program);
     if path.is_relative()
         && let Some(d) = dir
@@ -1177,7 +1186,13 @@ mod tests {
         assert!(command_for(Path::new(r"C:\a\b.txt")).is_none());
         assert_eq!(
             run(Path::new(r"C:\no\such\file.ps1"), &RunEnv::default()),
-            Outcome::Missing
+            Outcome::NotStarted(pecofence_core::privacy::MESSAGE.into())
         );
+    }
+
+    #[test]
+    fn offline_policy_refuses_background_programs_before_starting_them() {
+        let error = run_program("cmd.exe", &["/c".into(), "exit 0".into()], None).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
     }
 }

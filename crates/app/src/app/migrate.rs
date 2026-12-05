@@ -13,6 +13,9 @@ impl App {
     /// Moves the fences whose plugin is installed. `fetch`: the missing plugins are installed
     /// (the index is asked for first when there is none); their arrival calls this again.
     pub(super) fn migrate_tools(&mut self, fetch: bool) {
+        if !pecofence_core::privacy::background_code_allowed() {
+            return;
+        }
         // A test instance moves its tools only from a test index: other steps files test the
         // tools themselves.
         if self.instance.is_some() && pecofence_core::brand::var("PECOFENCE_PLUGINS_URL").is_err() {
